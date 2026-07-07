@@ -1,0 +1,200 @@
+id: search-optimization
+title: "Search Optimization: Debounce & Throttle"
+version: 0.1.0
+level: intermediate
+description: >
+  Build a search feature in a Flutter app and learn to tame high-frequency
+  user input with debounce and throttle. You will implement reusable rate
+  limiters, wire them into a search ViewModel, reason about the trade-offs
+  between the two techniques, and handle cancellation and stale responses.
+  Tailored to this repo's feature/view_model/repository + get_it + ValueNotifier
+  conventions.
+estimated_hours: 5
+
+prerequisites:
+  - Comfortable reading and writing Dart
+  - Familiarity with Flutter StatefulWidget and ValueNotifier
+  - This repo's existing infinite_scroll feature as a reference pattern
+
+learning_goals:
+  - Explain why per-keystroke work harms UX, cost, and correctness
+  - Distinguish debounce from throttle and choose the right one per situation
+  - Implement a reusable, cancellable Debouncer and Throttler using dart:async Timer
+  - Wire a rate limiter into a search ViewModel without leaking timers or races
+  - Guard against stale/out-of-order responses and test timing logic deterministically
+
+resources:
+  - title: "dart:async Timer"
+    url: https://api.dart.dev/stable/dart-async/Timer-class.html
+  - title: "Debounce vs Throttle (CSS-Tricks explainer)"
+    url: https://css-tricks.com/debouncing-throttling-explained-examples/
+  - title: "dummyjson users search endpoint"
+    url: https://dummyjson.com/docs/users
+  - title: "fake_async package (deterministic timer tests)"
+    url: https://pub.dev/packages/fake_async
+
+modules:
+  - id: foundations
+    title: Foundations of Search Rate-Limiting
+    objective: Understand the problem before reaching for a solution, and pick the right tool.
+    lessons:
+      - id: naive-problem
+        title: The Naive Search Problem
+        lesson_file: lessons/01-naive-problem.md
+        type: analysis
+        concepts:
+          - high-frequency input events
+          - debounce definition
+          - throttle definition
+          - choosing the right limiter for search
+        exercise:
+          instruction: >
+            Without writing production code yet, write a short analysis (in code
+            comments, a markdown note, or a scratch file): (1) describe what
+            happens if a network search fires on every TextField keystroke for
+            the query "flutter" — how many requests, and what can go wrong;
+            (2) define debounce and throttle in one sentence each; (3) state
+            which one you'd choose for a search-as-you-type box and why.
+          validation:
+            type: rubric
+            rubric:
+              - Counts the naive requests (one per keystroke) and names at least two concrete problems (cost, rate limits, wasted work, or out-of-order results).
+              - Defines debounce as "run only after input goes quiet for a delay".
+              - Defines throttle as "run at most once per interval while input continues".
+              - Chooses debounce for search-as-you-type and justifies it (only the final query matters).
+        checkpoint:
+          requirements:
+            - Explain in your own words why naive per-keystroke search is a problem.
+            - Give a correct one-sentence definition of both debounce and throttle.
+            - State which technique fits search-as-you-type and why.
+
+  - id: debounce
+    title: Debounce
+    objective: Build a reusable debouncer and wire it into a real search feature.
+    lessons:
+      - id: build-debouncer
+        title: Build a Reusable Debouncer
+        lesson_file: lessons/02-build-debouncer.md
+        type: code
+        concepts:
+          - dart:async Timer
+          - closure capture of the latest callback
+          - cancellation and dispose
+        exercise:
+          instruction: >
+            Create a reusable Debouncer in shared/ (e.g.
+            lib/shared/async/debouncer.dart). It should take a Duration, expose
+            a call method that (re)schedules a callback, cancel the previously
+            scheduled callback each time it is called, and expose a dispose that
+            cancels any pending timer. Do not tie it to search yet — keep it
+            generic and reusable.
+          validation:
+            type: rubric
+            rubric:
+              - A Debouncer class holds a Duration and a nullable Timer field.
+              - Each invocation cancels the prior Timer before scheduling a new one.
+              - Only the last scheduled callback runs after the quiet period.
+              - Provides a dispose (or cancel) that stops a pending timer to prevent leaks.
+        checkpoint:
+          requirements:
+            - Show the Debouncer implementation and point to where the previous timer is cancelled.
+            - Explain what happens to earlier callbacks when call() is invoked rapidly.
+            - Explain why dispose matters for a widget/ViewModel lifecycle.
+
+      - id: wire-debounce-search
+        title: Wire Debounce into a Search Feature
+        lesson_file: lessons/03-wire-debounce-search.md
+        type: code
+        concepts:
+          - repository search endpoint
+          - ValueNotifier search state
+          - injectable ViewModel + getIt lookup
+          - debouncing user input
+        exercise:
+          instruction: >
+            Build a minimal search feature following this repo's conventions.
+            Add a search method to a repository (dummyjson supports
+            /users/search?q=...), create a SearchViewModel (ValueNotifier over a
+            small search state) registered with @injectable, and a view with a
+            TextField whose onChanged feeds the Debouncer from the previous
+            lesson so the network call only fires after typing pauses. Dispose
+            the ViewModel and debouncer when the view is disposed.
+          validation:
+            type: rubric
+            rubric:
+              - Repository exposes a search(query) call hitting the search endpoint (or filtering) and returns typed results.
+              - A SearchViewModel extends ValueNotifier and is registered for DI consistent with the existing ViewModel.
+              - TextField.onChanged routes through the Debouncer, not directly to the network call.
+              - The view disposes the ViewModel and the debouncer's timer.
+        checkpoint:
+          requirements:
+            - Demonstrate that typing quickly fires only one request after the pause.
+            - Show where onChanged connects to the debouncer rather than calling search directly.
+            - Confirm no analyzer errors from flutter analyze.
+
+  - id: throttle
+    title: Throttle
+    objective: Implement throttle and articulate when it beats debounce.
+    lessons:
+      - id: build-throttler
+        title: Build a Throttler and Compare
+        lesson_file: lessons/04-build-throttler.md
+        type: code
+        concepts:
+          - leading vs trailing edge
+          - throttle interval semantics
+          - choosing debounce vs throttle per use case
+        exercise:
+          instruction: >
+            Add a reusable Throttler in shared/ that runs its callback at most
+            once per interval while invocations keep arriving. Then describe (in
+            a note or comments) one place in a search UI where throttle is a
+            better fit than debounce (e.g. live result count while scrolling,
+            or an as-you-type analytics ping), and explain the leading- vs
+            trailing-edge choice you made.
+          validation:
+            type: rubric
+            rubric:
+              - A Throttler enforces at most one execution per interval regardless of call frequency.
+              - The implementation makes its leading/trailing edge behavior explicit and correct.
+              - Explains a concrete scenario where throttle beats debounce, with justification.
+              - Contrasts the resulting call patterns of debounce vs throttle for the same rapid input.
+        checkpoint:
+          requirements:
+            - Show the Throttler and explain its interval gate.
+            - State leading vs trailing edge and which you implemented.
+            - Give one scenario where you'd pick throttle over debounce and why.
+
+  - id: robustness
+    title: Robustness and Tests
+    objective: Handle stale responses and prove timing behavior with deterministic tests.
+    lessons:
+      - id: cancellation-and-tests
+        title: Cancellation, Stale Responses, and Tests
+        lesson_file: lessons/05-cancellation-and-tests.md
+        type: code
+        concepts:
+          - out-of-order response handling
+          - operation-token cancellation pattern
+          - deterministic timer testing with fake_async
+        exercise:
+          instruction: >
+            Make the search robust and tested. (1) Guard against out-of-order
+            responses so a slow earlier query cannot overwrite a newer query's
+            results — model it after the _operation token pattern in
+            shared/pagination/paginated_notifier.dart. (2) Write unit tests: one
+            proving the Debouncer runs the callback only once for rapid calls
+            (use fake_async or FakeAsync to advance time), and one proving stale
+            search results are discarded.
+          validation:
+            type: rubric
+            rubric:
+              - Search ignores results from a superseded query (token/sequence check before applying state).
+              - A debouncer test advances virtual time and asserts the callback fired exactly once.
+              - A stale-response test asserts an older query's late result does not overwrite newer state.
+              - Tests are deterministic (no real delays / arbitrary sleeps).
+        checkpoint:
+          requirements:
+            - Explain how a stale response is detected and discarded.
+            - Show a passing debouncer timing test and how virtual time is advanced.
+            - Confirm flutter test passes.
