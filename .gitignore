@@ -1,0 +1,4 @@
+node_modules/
+.tutor-mode-cc/
+*.log
+.DS_Store

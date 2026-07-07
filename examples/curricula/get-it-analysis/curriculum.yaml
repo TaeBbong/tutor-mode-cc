@@ -1,0 +1,87 @@
+id: get-it-analysis
+title: "Open-Source Analysis: get_it"
+version: 0.1.0
+level: intermediate
+description: >
+  Learn to read and reason about an unfamiliar open-source package by
+  analyzing the Dart get_it service locator. Requires the get_it source
+  to be available locally (pub cache, a clone, or vendored copy).
+estimated_hours: 4
+
+prerequisites:
+  - Ability to read Dart (or a similar C-family language)
+  - The get_it package source available on disk
+
+learning_goals:
+  - Map an unfamiliar package's structure and public API quickly
+  - Trace a public API call down to its implementation and data structures
+  - Explain a dependency-injection registration lifecycle
+
+resources:
+  - title: get_it on pub.dev
+    url: https://pub.dev/packages/get_it
+  - title: get_it repository
+    url: https://github.com/fluttercommunity/get_it
+
+modules:
+  - id: package-mapping
+    title: Mapping the Package
+    objective: Build a mental map of the repository before reading any implementation.
+    lessons:
+      - id: package-map
+        title: Package Map
+        lesson_file: lessons/01-package-map.md
+        type: analysis
+        concepts:
+          - public API surface
+          - library entry points
+          - repository anatomy
+        exercise:
+          instruction: >
+            Locate the get_it source on your machine, identify the public API
+            entry point file(s), and write a short map of the repository:
+            package purpose in one sentence, the entry point library, and the
+            2-3 most important source files with one line each on their role.
+          validation:
+            type: rubric
+            rubric:
+              - Identifies the entry point library file that exports the public API.
+              - States the package purpose accurately (service locator / DI for Dart).
+              - Lists 2-3 real source files with plausible roles.
+        checkpoint:
+          requirements:
+            - Identify the likely public API file(s) and how you found them.
+            - Explain the package purpose in your own words.
+            - List 2-3 important source files and what each is responsible for.
+
+  - id: registration-flow
+    title: Registration Flow
+    objective: Understand how dependency registration works end to end.
+    lessons:
+      - id: register-singleton-trace
+        title: Tracing registerSingleton
+        lesson_file: lessons/02-registration-flow.md
+        type: analysis
+        concepts:
+          - call-path tracing
+          - abstract API vs implementation class
+          - registration storage and lifecycle
+        exercise:
+          instruction: >
+            Trace registerSingleton (or an equivalent registration method)
+            from its public declaration to the implementation, and explain
+            the call path, where the registration is stored, and what the
+            stored record contains.
+          validation:
+            type: rubric
+            rubric:
+              - Names the public method and the file declaring it.
+              - Follows the path to the implementation class correctly.
+              - Identifies the data structure that stores registrations.
+              - Describes the registration lifecycle at a high level.
+        checkpoint:
+          requirements:
+            - Identify the public registration method and where it is declared.
+            - Trace where the implementation lives and summarize what it does.
+            - Explain where registration data is stored and roughly what a stored entry contains.
+            - Describe the lifecycle at a high level (register → lookup → optional dispose/reset).

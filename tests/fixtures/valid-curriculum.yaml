@@ -1,0 +1,53 @@
+id: fixture-basics
+title: Fixture Curriculum
+version: 0.1.0
+level: beginner
+description: A tiny curriculum used by the test suite.
+estimated_hours: 1
+
+learning_goals:
+  - Exercise the plugin runtime
+
+modules:
+  - id: mod-one
+    title: Module One
+    objective: First module.
+    lessons:
+      - id: lesson-a
+        title: Lesson A
+        type: code
+        concepts:
+          - alpha
+        exercise:
+          instruction: Implement the alpha function.
+          expected_artifacts:
+            - src/alpha.js
+          validation:
+            type: command
+            command: node -e "process.exit(0)"
+            safe: true
+        checkpoint:
+          requirements:
+            - Explain alpha.
+      - id: lesson-b
+        title: Lesson B
+        type: analysis
+        exercise:
+          instruction: Find where beta is defined.
+          validation:
+            type: rubric
+            rubric:
+              - Identifies beta correctly.
+        checkpoint:
+          requirements:
+            - Explain beta.
+
+  - id: mod-two
+    title: Module Two
+    lessons:
+      - id: lesson-c
+        title: Lesson C
+        type: reflection
+        checkpoint:
+          requirements:
+            - Reflect on gamma.

@@ -1,0 +1,49 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://github.com/tutor-mode-cc/schemas/progress.schema.json",
+  "title": "Tutor Mode CC Progress",
+  "type": "object",
+  "required": [
+    "plugin_version",
+    "active_curriculum_id",
+    "completed_lessons",
+    "lesson_attempts"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "plugin_version": { "type": "string" },
+    "active_curriculum_id": { "type": ["string", "null"] },
+    "active_module_id": { "type": ["string", "null"] },
+    "active_lesson_id": { "type": ["string", "null"] },
+    "curriculum_completed": { "type": "boolean" },
+    "completed_lessons": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "description": "Lesson key in the form '<module_id>/<lesson_id>'."
+      }
+    },
+    "lesson_attempts": {
+      "type": "object",
+      "additionalProperties": { "$ref": "#/definitions/attempt" }
+    }
+  },
+  "definitions": {
+    "attempt": {
+      "type": "object",
+      "required": ["started_at", "checkpoint_status"],
+      "additionalProperties": false,
+      "properties": {
+        "started_at": { "type": "string" },
+        "completed_at": { "type": ["string", "null"] },
+        "hint_count": { "type": "integer", "minimum": 0 },
+        "review_count": { "type": "integer", "minimum": 0 },
+        "checkpoint_status": {
+          "type": "string",
+          "enum": ["not_started", "needs_work", "passed", "skipped"]
+        },
+        "last_review_summary": { "type": ["string", "null"] }
+      }
+    }
+  }
+}

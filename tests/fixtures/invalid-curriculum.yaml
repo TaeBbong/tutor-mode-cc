@@ -1,0 +1,15 @@
+# Invalid: missing required "version", module missing lessons,
+# bad lesson type, and an unknown top-level field.
+id: Broken Curriculum With Bad Id
+title: Broken
+unknown_field: true
+
+modules:
+  - id: empty-module
+    title: Has No Lessons
+  - id: bad-lessons
+    title: Bad Lessons
+    lessons:
+      - id: wrong-type
+        title: Wrong Type
+        type: interpretive-dance

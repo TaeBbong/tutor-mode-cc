@@ -1,0 +1,12 @@
+{
+  "name": "tutor-mode-cc",
+  "displayName": "Tutor Mode CC",
+  "description": "Curriculum-driven guided tutoring for Claude Code. Runs topic-agnostic curriculum packs with progress tracking, progressive hints, reviews, and checkpoints.",
+  "version": "0.1.0",
+  "author": {
+    "name": "tutor-mode-cc contributors"
+  },
+  "license": "MIT",
+  "keywords": ["tutor", "learning", "curriculum", "education"],
+  "hooks": "./hooks/hooks.json"
+}

@@ -1,0 +1,81 @@
+id: ios-beginner
+title: iOS App Development for Flutter Developers
+version: 0.1.0
+level: beginner
+description: Learn basic iOS development by building small SwiftUI features, with comparisons to Flutter where helpful.
+estimated_hours: 8
+
+prerequisites:
+  - Basic programming experience
+  - Familiarity with at least one UI framework (Flutter helpful but not required)
+
+learning_goals:
+  - Understand Swift basics, especially optionals
+  - Understand SwiftUI state-driven UI
+  - Build a small SwiftUI feature
+
+modules:
+  - id: swift-basics
+    title: Swift Basics
+    objective: Understand basic Swift syntax and optionals.
+    lessons:
+      - id: optionals
+        title: Swift Optionals
+        lesson_file: lessons/01-swift-basics.md
+        type: code
+        concepts:
+          - Optional
+          - if let
+          - guard let
+          - nil-coalescing
+        exercise:
+          instruction: >
+            Implement formatUsername(_ name: String?) -> String in
+            Sources/UserFormatter.swift. It returns "Guest" when the name is
+            nil or empty (after trimming whitespace), and the trimmed name
+            otherwise.
+          expected_artifacts:
+            - Sources/UserFormatter.swift
+          validation:
+            # Not marked safe: the tutor must show this command and ask the
+            # learner to run it manually instead of executing it.
+            type: command
+            command: swift test
+            safe: false
+        checkpoint:
+          requirements:
+            - Explain in your own words what Optional means in Swift and why it exists.
+            - Explain the difference between if let and guard let, and when you would pick each.
+            - The formatUsername implementation handles nil, empty, whitespace-only, and normal names correctly.
+
+  - id: swiftui-state
+    title: SwiftUI State
+    objective: Understand how SwiftUI drives UI from state.
+    lessons:
+      - id: state-basics
+        title: SwiftUI State Basics
+        lesson_file: lessons/02-swiftui-state.md
+        type: code
+        concepts:
+          - "@State"
+          - view as a function of state
+          - state-driven re-rendering
+        exercise:
+          instruction: >
+            Build (or write out, if you have no Xcode available) a tiny
+            CounterView in Sources/CounterView.swift with a count label and an
+            increment button, then explain how tapping the button causes the
+            UI to refresh.
+          expected_artifacts:
+            - Sources/CounterView.swift
+          validation:
+            type: rubric
+            rubric:
+              - CounterView declares its counter with @State private var.
+              - The button mutates the state variable directly.
+              - The learner's explanation connects the state mutation to SwiftUI re-evaluating body.
+        checkpoint:
+          requirements:
+            - Explain what @State does and why the property is private.
+            - Explain conceptually how @State differs from Flutter's StatefulWidget/setState.
+            - Provide the small CounterView implementation or a complete written walkthrough of one.

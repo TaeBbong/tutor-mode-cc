@@ -1,0 +1,25 @@
+{
+  "name": "tutor-mode-cc",
+  "version": "0.1.0",
+  "description": "A curriculum-driven tutoring plugin for Claude Code. Turns Claude Code into a guided developer tutor that runs topic-agnostic curriculum packs.",
+  "type": "module",
+  "license": "MIT",
+  "keywords": [
+    "claude-code",
+    "claude-code-plugin",
+    "tutor",
+    "learning",
+    "curriculum"
+  ],
+  "engines": {
+    "node": ">=18.17.0"
+  },
+  "scripts": {
+    "test": "node --test \"tests/*.test.mjs\"",
+    "validate:examples": "node scripts/curriculum/validate-curriculum.mjs examples/curricula/ios-beginner/curriculum.yaml && node scripts/curriculum/validate-curriculum.mjs examples/curricula/get-it-analysis/curriculum.yaml"
+  },
+  "dependencies": {
+    "ajv": "^8.17.1",
+    "yaml": "^2.5.0"
+  }
+}
