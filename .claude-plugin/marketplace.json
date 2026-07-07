@@ -1,0 +1,13 @@
+{
+  "name": "tutor-mode-cc",
+  "owner": {
+    "name": "TaeBbong"
+  },
+  "plugins": [
+    {
+      "name": "tutor-mode-cc",
+      "source": "./",
+      "description": "Curriculum-driven guided tutoring for Claude Code. Runs topic-agnostic curriculum packs with progress tracking, progressive hints, reviews, and checkpoints."
+    }
+  ]
+}
