@@ -36,13 +36,25 @@ export function logsDir(cwd = process.cwd()) {
 }
 
 /**
- * Directories scanned for curriculum packs. Extra directories can be added
- * with the TUTOR_CURRICULA_DIRS env var (path-delimiter separated).
+ * Curriculum packs generated for (and stored inside) the learner's project.
+ * tutor-init writes auto-generated curricula here so they persist per-project
+ * and show up in future listings.
  */
-export function curriculaSearchDirs() {
+export function projectCurriculaDir(cwd = process.cwd()) {
+  return path.join(workspaceDir(cwd), 'curricula');
+}
+
+/**
+ * Directories scanned for curriculum packs. Extra directories can be added
+ * with the TUTOR_CURRICULA_DIRS env var (path-delimiter separated). The
+ * learner's project curricula dir is scanned last so generated packs are
+ * discoverable by id and appear in listings.
+ */
+export function curriculaSearchDirs(cwd = process.cwd()) {
   const dirs = [EXAMPLES_CURRICULA_DIR];
   if (process.env.TUTOR_CURRICULA_DIRS) {
     dirs.push(...process.env.TUTOR_CURRICULA_DIRS.split(path.delimiter).filter(Boolean));
   }
+  dirs.push(projectCurriculaDir(cwd));
   return dirs;
 }

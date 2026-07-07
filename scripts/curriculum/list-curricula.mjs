@@ -1,19 +1,22 @@
 #!/usr/bin/env node
-// Lists available curriculum packs from the plugin's examples directory
-// and any extra directories in TUTOR_CURRICULA_DIRS.
+// Lists available curriculum packs from the plugin's examples directory,
+// any extra directories in TUTOR_CURRICULA_DIRS, and the learner's own
+// project curricula dir (.tutor-mode-cc/curricula).
 // Usage: node scripts/curriculum/list-curricula.mjs [--json]
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { curriculaSearchDirs } from '../utils/paths.mjs';
+import { curriculaSearchDirs, projectCurriculaDir } from '../utils/paths.mjs';
 import { listSubdirs } from '../utils/fs-utils.mjs';
 import { printJson } from '../utils/json-utils.mjs';
 import { validateCurriculumFile } from './validate-curriculum.mjs';
 
-export function listCurricula() {
+export function listCurricula(cwd = process.cwd()) {
   const results = [];
   const seenIds = new Set();
-  for (const dir of curriculaSearchDirs()) {
+  const projectDir = path.resolve(projectCurriculaDir(cwd));
+  for (const dir of curriculaSearchDirs(cwd)) {
+    const isProject = path.resolve(dir) === projectDir;
     for (const sub of listSubdirs(dir)) {
       const yamlPath = path.join(dir, sub, 'curriculum.yaml');
       if (!fs.existsSync(yamlPath)) continue;
@@ -31,6 +34,7 @@ export function listCurricula() {
           ? curriculum.modules.reduce((n, m) => n + m.lessons.length, 0)
           : null,
         path: yamlPath,
+        source: isProject ? 'project' : 'builtin',
         valid,
         errors: valid ? [] : errors,
       });
@@ -53,7 +57,8 @@ function main() {
   console.log('Available curricula:\n');
   for (const c of curricula) {
     const status = c.valid ? '' : '  [INVALID]';
-    console.log(`- ${c.id}${status}`);
+    const origin = c.source === 'project' ? '  [project]' : '';
+    console.log(`- ${c.id}${origin}${status}`);
     console.log(`    title: ${c.title}`);
     if (c.level) console.log(`    level: ${c.level}`);
     if (c.lesson_count != null) console.log(`    lessons: ${c.lesson_count}`);
