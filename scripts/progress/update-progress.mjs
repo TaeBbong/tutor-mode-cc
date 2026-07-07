@@ -6,9 +6,9 @@
 //   node scripts/progress/update-progress.mjs checkpoint <not_started|needs_work|passed|skipped>
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { progressPath, activeCurriculumPath, logsDir } from '../utils/paths.mjs';
+import { progressPath, activeCurriculumPath, logsDir, workspaceDir } from '../utils/paths.mjs';
 import { readJsonIfExists, writeJson, printJson } from '../utils/json-utils.mjs';
-import { ensureDir, exists } from '../utils/fs-utils.mjs';
+import { ensureDir, exists, ensureGitignore } from '../utils/fs-utils.mjs';
 import {
   resolveCurriculum,
   loadActiveCurriculum,
@@ -96,7 +96,26 @@ export function initProgress(idOrPath, { force = false, cwd = process.cwd() } = 
     activated_at: new Date().toISOString(),
   });
   saveProgress(progress, cwd);
-  return { progress, curriculum };
+  const gitignore = ignoreWorkspace(cwd);
+  return { progress, curriculum, gitignore };
+}
+
+/**
+ * Add the tutor workspace to the project's .gitignore so it doesn't get
+ * committed. Guided learning targets an individual learner, so the whole
+ * `.tutor-mode-cc/` dir — per-learner progress, logs, and locally generated
+ * curricula — is treated as personal and ignored by default. No-op when the
+ * workspace lives outside the project (e.g. TUTOR_WORKSPACE_DIR in tests).
+ */
+function ignoreWorkspace(cwd) {
+  const rel = path.relative(cwd, workspaceDir(cwd));
+  if (!rel || rel.startsWith('..') || path.isAbsolute(rel)) {
+    return { updated: false, added: [] };
+  }
+  const base = rel.split(path.sep).join('/');
+  return ensureGitignore(cwd, [`${base}/`], {
+    header: '# tutor-mode-cc: per-learner guided-learning workspace',
+  });
 }
 
 /** Point the active lesson at a specific module/lesson. */
@@ -169,8 +188,8 @@ function main() {
         const idOrPath = args.find((a) => !a.startsWith('--'));
         if (!idOrPath) throw new Error('Usage: update-progress.mjs init <curriculum-id-or-path> [--force]');
         const force = args.includes('--force');
-        const { progress, curriculum } = initProgress(idOrPath, { force });
-        printJson({ initialized: true, curriculum_id: curriculum.id, progress });
+        const { progress, curriculum, gitignore } = initProgress(idOrPath, { force });
+        printJson({ initialized: true, curriculum_id: curriculum.id, gitignore, progress });
         break;
       }
       case 'set-lesson': {
